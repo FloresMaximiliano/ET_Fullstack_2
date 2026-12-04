@@ -1,4 +1,4 @@
-export const API_URL = import.meta.env.VITE_API_URL || 'http://100.30.170.120:8081/api';
+export const API_URL = import.meta.env.VITE_API_URL || '/tc-api';
 const STORAGE_KEY = 'textilchile_auth';
 
 export function obtenerToken() {

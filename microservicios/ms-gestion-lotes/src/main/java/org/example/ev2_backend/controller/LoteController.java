@@ -1,10 +1,14 @@
 package org.example.ev2_backend.controller;
 
+import jakarta.validation.Valid;
 import org.example.ev2_backend.model.Lote;
 import org.example.ev2_backend.repository.LoteRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,15 +23,13 @@ public class LoteController {
         this.loteRepository = loteRepository;
     }
 
-    // 1. Listar todos (LotesAdmin)
     @GetMapping
     public List<Lote> listarTodos() {
         return loteRepository.findAll();
     }
 
-    // 2. Buscar por código para Supervisor.jsx
     @GetMapping("/{codigo}")
-    public ResponseEntity buscarPorCodigo(
+    public ResponseEntity<Object> buscarPorCodigo(
             @PathVariable String codigo,
             @RequestParam(required = false) String linea) {
 
@@ -40,21 +42,26 @@ public class LoteController {
                     respuesta.put("resultado", lote.getObs() != null && !lote.getObs().isEmpty()
                             ? lote.getObs()
                             : "Dentro de los parámetros establecidos.");
-                    return ResponseEntity.ok(respuesta);
+                    return ResponseEntity.ok((Object) respuesta);
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // 3. Crear lote (LotesAdmin)
     @PostMapping
-    public Lote crear(@RequestBody Lote lote) {
-        if (lote.getLinea() == null) lote.setLinea("Línea 1");
-        return loteRepository.save(lote);
+    public ResponseEntity<Object> crear(@Valid @RequestBody Lote lote) {
+        if (loteRepository.findByCodeIgnoreCase(lote.getCode()).isPresent()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "Ya existe un lote registrado con el código " + lote.getCode()));
+        }
+        if (lote.getLinea() == null || lote.getLinea().isBlank()) {
+            lote.setLinea("Línea 1");
+        }
+        aplicarReglasCalidad(lote);
+        return ResponseEntity.status(HttpStatus.CREATED).body(loteRepository.save(lote));
     }
 
-    // 4. Actualizar lote (LotesAdmin)
     @PutMapping("/{id}")
-    public ResponseEntity<Lote> actualizar(@PathVariable Long id, @RequestBody Lote datos) {
+    public ResponseEntity<Object> actualizar(@PathVariable Long id, @Valid @RequestBody Lote datos) {
         return loteRepository.findById(id)
                 .map(lote -> {
                     lote.setCode(datos.getCode());
@@ -63,12 +70,12 @@ public class LoteController {
                     lote.setGramaje(datos.getGramaje());
                     lote.setResistencia(datos.getResistencia());
                     lote.setObs(datos.getObs());
-                    return ResponseEntity.ok(loteRepository.save(lote));
+                    aplicarReglasCalidad(lote);
+                    return ResponseEntity.ok((Object) loteRepository.save(lote));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // 5. Eliminar lote (LotesAdmin)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         if (!loteRepository.existsById(id)) {
@@ -76,5 +83,44 @@ public class LoteController {
         }
         loteRepository.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private void aplicarReglasCalidad(Lote lote) {
+        List<String> desviaciones = new ArrayList<>();
+
+        if (lote.getHumedad() < 4.0 || lote.getHumedad() > 14.0) {
+            desviaciones.add("Humedad fuera de estándar óptimo (4% - 14%): " + lote.getHumedad() + "%");
+        }
+        if (lote.getGramaje() < 80.0 || lote.getGramaje() > 600.0) {
+            desviaciones.add("Gramaje fuera de estándar textil (80 - 600 g/m²): " + lote.getGramaje() + " g/m²");
+        }
+        if ("Baja".equalsIgnoreCase(lote.getResistencia())) {
+            desviaciones.add("Resistencia mecánica Baja");
+        }
+
+        if (!desviaciones.isEmpty()) {
+            if (lote.getStatus() == null || "Aprobado".equalsIgnoreCase(lote.getStatus())) {
+                lote.setStatus("Observado");
+            }
+            String detalle = String.join(" | ", desviaciones);
+            lote.setObs(lote.getObs() == null || lote.getObs().isBlank()
+                    ? detalle
+                    : lote.getObs() + " (" + detalle + ")");
+        } else if (lote.getStatus() == null || lote.getStatus().isBlank()) {
+            lote.setStatus("Aprobado");
+        }
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, Object> manejarErroresValidacion(MethodArgumentNotValidException ex) {
+        List<String> errores = ex.getBindingResult().getFieldErrors()
+                .stream()
+                .map(err -> err.getDefaultMessage())
+                .toList();
+        return Map.of(
+                "message", String.join(" ", errores),
+                "errores", errores
+        );
     }
 }

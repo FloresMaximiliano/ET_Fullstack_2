@@ -26,7 +26,7 @@ export default function App() {
           <Route
             path="/tecnico"
             element={
-              <ProtectedRoute rolesPermitidos={['INSPECTOR', 'ADMIN']}>
+              <ProtectedRoute rolesPermitidos={['TECNICO', 'INSPECTOR', 'ADMIN']}>
                 <Tecnico />
               </ProtectedRoute>
             }

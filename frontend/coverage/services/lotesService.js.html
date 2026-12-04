@@ -25,28 +25,28 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">0% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/24</span>
+                <span class='fraction'>0/28</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">0% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/18</span>
+                <span class='fraction'>0/20</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">0% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/5</span>
+                <span class='fraction'>0/6</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">0% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/18</span>
+                <span class='fraction'>0/22</span>
             </div>
         
             
@@ -105,7 +105,25 @@
 <a name='L40'></a><a href='#L40'>40</a>
 <a name='L41'></a><a href='#L41'>41</a>
 <a name='L42'></a><a href='#L42'>42</a>
-<a name='L43'></a><a href='#L43'>43</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -149,26 +167,35 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { apiFetch } from './apiClient';
 &nbsp;
+async function <span class="fstat-no" title="function not covered" >extraerError(r</span>es, fallback) {
+<span class="cstat-no" title="statement not covered" >  try {</span>
+    const data = <span class="cstat-no" title="statement not covered" >await res.json();</span>
+<span class="cstat-no" title="statement not covered" >    return data.message || fallback;</span>
+  } catch {
+<span class="cstat-no" title="statement not covered" >    return fallback;</span>
+  }
+}
+&nbsp;
 export async function <span class="fstat-no" title="function not covered" >getLotes() {</span>
-  const res = <span class="cstat-no" title="statement not covered" >await apiFetch('/lotes');</span>
+  const res = <span class="cstat-no" title="statement not covered" >await apiFetch('/produccion-lotes');</span>
 <span class="cstat-no" title="statement not covered" >  if (!res.ok) <span class="cstat-no" title="statement not covered" >throw new Error('Error al obtener los lotes');</span></span>
 <span class="cstat-no" title="statement not covered" >  return res.json();</span>
 }
 &nbsp;
 export async function <span class="fstat-no" title="function not covered" >buscarLotePorCodigo(c</span>odigo, linea) {
   const query = <span class="cstat-no" title="statement not covered" >linea ? `?linea=${encodeURIComponent(linea)}` : '';</span>
-  const res = <span class="cstat-no" title="statement not covered" >await apiFetch(`/lotes/${encodeURIComponent(codigo)}${query}`);</span>
+  const res = <span class="cstat-no" title="statement not covered" >await apiFetch(`/produccion-lotes/${encodeURIComponent(codigo)}${query}`);</span>
 <span class="cstat-no" title="statement not covered" >  if (res.status === 404) <span class="cstat-no" title="statement not covered" >throw new Error('Lote no encontrado');</span></span>
 <span class="cstat-no" title="statement not covered" >  if (!res.ok) <span class="cstat-no" title="statement not covered" >throw new Error('Error al consultar el lote');</span></span>
 <span class="cstat-no" title="statement not covered" >  return res.json();</span>
 }
 &nbsp;
 export async function <span class="fstat-no" title="function not covered" >addLote(l</span>ote) {
-  const res = <span class="cstat-no" title="statement not covered" >await apiFetch('/lotes', {</span>
+  const res = <span class="cstat-no" title="statement not covered" >await apiFetch('/produccion-lotes', {</span>
     method: 'POST',
     body: JSON.stringify(lote),
   });
-<span class="cstat-no" title="statement not covered" >  if (!res.ok) <span class="cstat-no" title="statement not covered" >throw new Error('Error al crear el lote');</span></span>
+<span class="cstat-no" title="statement not covered" >  if (!res.ok) <span class="cstat-no" title="statement not covered" >throw new Error(await extraerError(res, 'Error al crear el lote'));</span></span>
 <span class="cstat-no" title="statement not covered" >  return res.json();</span>
 }
 &nbsp;
@@ -176,19 +203,19 @@ export async function <span class="fstat-no" title="function not covered" >updat
   const id = <span class="cstat-no" title="statement not covered" >typeof idOrLote === 'object' ? idOrLote.id : idOrLote;</span>
   const payload = <span class="cstat-no" title="statement not covered" >typeof idOrLote === 'object' ? idOrLote : loteData;</span>
 &nbsp;
-  const res = <span class="cstat-no" title="statement not covered" >await apiFetch(`/lotes/${id}`, {</span>
+  const res = <span class="cstat-no" title="statement not covered" >await apiFetch(`/produccion-lotes/${id}`, {</span>
     method: 'PUT',
     body: JSON.stringify(payload),
   });
-<span class="cstat-no" title="statement not covered" >  if (!res.ok) <span class="cstat-no" title="statement not covered" >throw new Error('Error al actualizar el lote');</span></span>
+<span class="cstat-no" title="statement not covered" >  if (!res.ok) <span class="cstat-no" title="statement not covered" >throw new Error(await extraerError(res, 'Error al actualizar el lote'));</span></span>
 <span class="cstat-no" title="statement not covered" >  return res.json();</span>
 }
 &nbsp;
 export async function <span class="fstat-no" title="function not covered" >deleteLote(i</span>d) {
-  const res = <span class="cstat-no" title="statement not covered" >await apiFetch(`/lotes/${id}`, {</span>
+  const res = <span class="cstat-no" title="statement not covered" >await apiFetch(`/produccion-lotes/${id}`, {</span>
     method: 'DELETE',
   });
-<span class="cstat-no" title="statement not covered" >  if (!res.ok) <span class="cstat-no" title="statement not covered" >throw new Error('Error al eliminar el lote');</span></span>
+<span class="cstat-no" title="statement not covered" >  if (!res.ok) <span class="cstat-no" title="statement not covered" >throw new Error(await extraerError(res, 'Error al eliminar el lote'));</span></span>
 }</pre></td></tr></table></pre>
 
                 <div class='push'></div><!-- for sticky footer -->
@@ -196,7 +223,7 @@ export async function <span class="fstat-no" title="function not covered" >delet
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-04T18:37:46.534Z
+                at 2026-12-04T21:23:10.065Z
             </div>
         <script src="../prettify.js"></script>
         <script>

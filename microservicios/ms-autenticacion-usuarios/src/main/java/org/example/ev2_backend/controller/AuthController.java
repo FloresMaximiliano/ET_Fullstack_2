@@ -12,11 +12,14 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
+
+    public record UsuarioDto(Long id, String username, String nombreCompleto, String rol) {}
 
     private final AuthenticationManager authenticationManager;
     private final UsuarioRepository usuarioRepository;
@@ -32,6 +35,10 @@ public class AuthController {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+    }
+
+    private UsuarioDto toDto(Usuario u) {
+        return new UsuarioDto(u.getId(), u.getUsername(), u.getNombreCompleto(), u.getRol());
     }
 
     @PostMapping("/login")
@@ -93,10 +100,65 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "No autenticado"));
         }
         Usuario usuario = usuarioRepository.findByUsername(authentication.getName()).orElseThrow();
-        return ResponseEntity.ok(Map.of(
-                "username", usuario.getUsername(),
-                "nombre", usuario.getNombreCompleto(),
-                "rol", usuario.getRol()
-        ));
+        return ResponseEntity.ok(toDto(usuario));
+    }
+
+    @GetMapping("/usuarios")
+    public ResponseEntity<List<UsuarioDto>> listarUsuarios() {
+        List<UsuarioDto> lista = usuarioRepository.findAll().stream()
+                .map(this::toDto)
+                .toList();
+        return ResponseEntity.ok(lista);
+    }
+
+    @PostMapping("/usuarios")
+    public ResponseEntity<?> crearUsuario(@RequestBody Map<String, String> request) {
+        String username = request.get("username");
+        String password = request.get("password");
+        String nombre = request.getOrDefault("nombreCompleto", username);
+        String rol = request.getOrDefault("rol", "TECNICO").toUpperCase();
+
+        if (username == null || username.isBlank() || password == null || password.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Usuario y contraseña obligatorios"));
+        }
+        if (usuarioRepository.existsByUsername(username.trim())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "El nombre de usuario ya existe"));
+        }
+
+        Usuario nuevo = new Usuario(username.trim(), passwordEncoder.encode(password), nombre.trim(), rol);
+        Usuario guardado = usuarioRepository.save(nuevo);
+        return ResponseEntity.status(HttpStatus.CREATED).body(toDto(guardado));
+    }
+
+    @PutMapping("/usuarios/{id}")
+    public ResponseEntity<?> actualizarUsuario(@PathVariable Long id, @RequestBody Map<String, String> request) {
+        return usuarioRepository.findById(id).map(u -> {
+            String nombre = request.get("nombreCompleto");
+            String rol = request.get("rol");
+            String password = request.get("password");
+
+            if (nombre != null && !nombre.isBlank()) {
+                u.setNombreCompleto(nombre.trim());
+            }
+            if (rol != null && !rol.isBlank()) {
+                u.setRol(rol.trim().toUpperCase());
+            }
+            if (password != null && !password.isBlank()) {
+                u.setPassword(passwordEncoder.encode(password));
+            }
+            Usuario actualizado = usuarioRepository.save(u);
+            return ResponseEntity.ok(toDto(actualizado));
+        }).orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Usuario no encontrado")));
+    }
+
+    @DeleteMapping("/usuarios/{id}")
+    public ResponseEntity<?> eliminarUsuario(@PathVariable Long id, Authentication authentication) {
+        return usuarioRepository.findById(id).map(u -> {
+            if (authentication != null && u.getUsername().equals(authentication.getName())) {
+                return ResponseEntity.badRequest().body(Map.of("error", "No puedes eliminar tu propio usuario administrador en sesión"));
+            }
+            usuarioRepository.delete(u);
+            return ResponseEntity.ok(Map.of("mensaje", "Usuario eliminado correctamente"));
+        }).orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Usuario no encontrado")));
     }
 }

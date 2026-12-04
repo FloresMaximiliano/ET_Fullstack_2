@@ -39,7 +39,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/h2-console/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/productos/**", "/api/lotes/**", "/api/reportes/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/productos/**", "/api/inspecciones/productos/**", "/api/lotes/**", "/api/reportes/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/inspecciones/**").hasAnyRole("ADMIN", "INSPECTOR", "TECNICO", "SUPERVISOR", "JEFE_CALIDAD")
                         .requestMatchers(HttpMethod.POST, "/api/lotes/**").hasAnyRole("ADMIN", "JEFE_CALIDAD")
                         .requestMatchers(HttpMethod.PUT, "/api/lotes/**").hasAnyRole("ADMIN", "JEFE_CALIDAD")

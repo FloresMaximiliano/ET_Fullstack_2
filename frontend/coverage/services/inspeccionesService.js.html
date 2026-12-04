@@ -25,14 +25,14 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">0% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/8</span>
+                <span class='fraction'>0/13</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">0% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/4</span>
+                <span class='fraction'>0/6</span>
             </div>
         
             
@@ -46,7 +46,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">0% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/6</span>
+                <span class='fraction'>0/11</span>
             </div>
         
             
@@ -78,7 +78,14 @@
 <a name='L13'></a><a href='#L13'>13</a>
 <a name='L14'></a><a href='#L14'>14</a>
 <a name='L15'></a><a href='#L15'>15</a>
-<a name='L16'></a><a href='#L16'>16</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -92,21 +99,35 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { apiFetch } from './apiClient';
 &nbsp;
 export async function <span class="fstat-no" title="function not covered" >obtenerProductos() {</span>
-  const res = <span class="cstat-no" title="statement not covered" >await apiFetch('/productos');</span>
-<span class="cstat-no" title="statement not covered" >  if (!res.ok) <span class="cstat-no" title="statement not covered" >throw new Error('Error al cargar los productos');</span></span>
+  const res = <span class="cstat-no" title="statement not covered" >await apiFetch('/control-calidad/productos');</span>
+<span class="cstat-no" title="statement not covered" >  if (!res.ok) <span class="cstat-no" title="statement not covered" >throw new Error('Error al obtener productos para inspección');</span></span>
 <span class="cstat-no" title="statement not covered" >  return res.json();</span>
 }
 &nbsp;
-export async function <span class="fstat-no" title="function not covered" >registrarInspeccion(d</span>atosInspeccion) {
-  const res = <span class="cstat-no" title="statement not covered" >await apiFetch('/inspecciones', {</span>
+export async function <span class="fstat-no" title="function not covered" >registrarInspeccion(p</span>ayload) {
+  const res = <span class="cstat-no" title="statement not covered" >await apiFetch('/control-calidad/inspecciones', {</span>
     method: 'POST',
-    body: JSON.stringify(datosInspeccion),
+    body: JSON.stringify(payload),
   });
-<span class="cstat-no" title="statement not covered" >  if (!res.ok) <span class="cstat-no" title="statement not covered" >throw new Error('Error al registrar la inspección');</span></span>
+<span class="cstat-no" title="statement not covered" >  if (!res.ok) {</span>
+    let msg = <span class="cstat-no" title="statement not covered" >'Error al guardar la inspección';</span>
+<span class="cstat-no" title="statement not covered" >    try {</span>
+      const data = <span class="cstat-no" title="statement not covered" >await res.json();</span>
+<span class="cstat-no" title="statement not covered" >      if (data.message) <span class="cstat-no" title="statement not covered" >msg = data.message;</span></span>
+    } catch {}
+<span class="cstat-no" title="statement not covered" >    throw new Error(msg);</span>
+  }
 <span class="cstat-no" title="statement not covered" >  return res.json();</span>
 }</pre></td></tr></table></pre>
 
@@ -115,7 +136,7 @@ export async function <span class="fstat-no" title="function not covered" >regis
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-04T18:37:46.534Z
+                at 2026-12-04T21:23:10.065Z
             </div>
         <script src="../prettify.js"></script>
         <script>

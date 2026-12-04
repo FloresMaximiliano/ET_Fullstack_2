@@ -1,6 +1,7 @@
 package org.example.ev2_backend.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "lotes")
@@ -10,20 +11,31 @@ public class Lote {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "El código del lote es obligatorio.")
     @Column(unique = true, nullable = false)
-    private String code; // Ej: LOT-2026-001
+    private String code;
 
-    private String status;      // Aprobado, Rechazado, Pendiente, Observado
+    private String status;
+
+    @NotNull(message = "La humedad es obligatoria.")
+    @DecimalMin(value = "0.0", message = "La humedad no puede ser menor a 0%.")
+    @DecimalMax(value = "100.0", message = "La humedad no puede superar el 100%.")
     private Double humedad;
+
+    @NotNull(message = "El gramaje es obligatorio.")
+    @DecimalMin(value = "30.0", message = "El gramaje mínimo permitido es 30 g/m².")
+    @DecimalMax(value = "1200.0", message = "El gramaje máximo permitido es 1200 g/m².")
     private Double gramaje;
-    private String resistencia; // Alta, Media, Baja
-    private String obs;         // Observación o resultado del ensayo
-    private String linea;       // Línea 1, Línea 2, etc.
+
+    @Pattern(regexp = "^(Alta|Media|Baja)$", message = "La resistencia debe ser Alta, Media o Baja.")
+    private String resistencia;
+
+    private String obs;
+    private String linea;
     private String productoNombre;
 
     public Lote() {}
 
-    // Getters y Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

@@ -1,3 +1,4 @@
+import UsuariosAdmin from './UsuariosAdmin';
 import React, { useState, useEffect } from 'react';
 import { getLotes, addLote, updateLote, deleteLote } from '../services/lotesService';
 
@@ -7,6 +8,7 @@ export default function LotesAdmin() {
   const [editingId, setEditingId] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
+  const [errorForm, setErrorForm] = useState('');
 
   const [formData, setFormData] = useState({
     code: '',
@@ -35,21 +37,56 @@ export default function LotesAdmin() {
   };
 
   const handleChange = (e) => {
+    setErrorForm('');
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  // Detecta en tiempo real si los valores salen del rango óptimo textil
+  const obtenerAdvertenciasCalidad = () => {
+    const avisos = [];
+    const hum = parseFloat(formData.humedad);
+    const gram = parseFloat(formData.gramaje);
+
+    if (!isNaN(hum) && hum >= 0 && hum <= 100 && (hum < 4 || hum > 14)) {
+      avisos.push(`Humedad (${hum}%) fuera del estándar óptimo (4% - 14%).`);
+    }
+    if (!isNaN(gram) && gram >= 30 && gram <= 1200 && (gram < 80 || gram > 600)) {
+      avisos.push(`Gramaje (${gram} g/m²) fuera del estándar textil (80 - 600 g/m²).`);
+    }
+    if (formData.resistencia === 'Baja') {
+      avisos.push('Resistencia mecánica Baja.');
+    }
+    return avisos;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.code || !formData.humedad || !formData.gramaje) {
-      alert('Por favor complete los campos obligatorios');
+    setErrorForm('');
+
+    const codeLimpio = formData.code.trim().toUpperCase();
+    const hum = parseFloat(formData.humedad);
+    const gram = parseFloat(formData.gramaje);
+
+    if (!codeLimpio || isNaN(hum) || isNaN(gram)) {
+      setErrorForm('Complete todos los campos obligatorios con valores numéricos válidos.');
+      return;
+    }
+
+    if (hum < 0 || hum > 100) {
+      setErrorForm('La humedad debe estar entre 0% y 100%.');
+      return;
+    }
+
+    if (gram < 30 || gram > 1200) {
+      setErrorForm('El gramaje debe estar entre 30 g/m² y 1200 g/m².');
       return;
     }
 
     const payload = {
       ...formData,
-      code: formData.code.trim().toUpperCase(),
-      humedad: parseFloat(formData.humedad),
-      gramaje: parseFloat(formData.gramaje),
+      code: codeLimpio,
+      humedad: hum,
+      gramaje: gram,
     };
 
     setGuardando(true);
@@ -74,13 +111,14 @@ export default function LotesAdmin() {
         obs: '',
       });
     } catch (error) {
-      alert(error.message || 'Error al guardar los datos en Spring Boot.');
+      setErrorForm(error.message || 'Error al guardar los datos en el servidor.');
     } finally {
       setGuardando(false);
     }
   };
 
   const handleEdit = (lote) => {
+    setErrorForm('');
     setEditingId(lote.id);
     setFormData({
       code: lote.code,
@@ -106,6 +144,7 @@ export default function LotesAdmin() {
   };
 
   const handleCancelEdit = () => {
+    setErrorForm('');
     setEditingId(null);
     setFormData({
       code: '',
@@ -137,6 +176,8 @@ export default function LotesAdmin() {
         return 'bg-secondary';
     }
   };
+
+  const advertencias = obtenerAdvertenciasCalidad();
 
   return (
     <div className="container my-4">
@@ -180,6 +221,18 @@ export default function LotesAdmin() {
           <h5 className="mb-0">{editingId ? 'Editar Lote Textil' : 'Registrar Nuevo Lote'}</h5>
         </div>
         <div className="card-body">
+          {errorForm && (
+            <div className="alert alert-danger py-2" role="alert">
+              {errorForm}
+            </div>
+          )}
+
+          {advertencias.length > 0 && (
+            <div className="alert alert-warning py-2" role="alert">
+              <strong>Atención de Calidad:</strong> {advertencias.join(' ')} El sistema lo marcará automáticamente como <strong>Observado</strong> si intenta aprobarlo.
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="row g-3">
             <div className="col-md-3">
               <label className="form-label">Código Lote</label>
@@ -208,23 +261,30 @@ export default function LotesAdmin() {
               </select>
             </div>
             <div className="col-md-2">
-              <label className="form-label">Humedad (%)</label>
+              <label className="form-label">Humedad (0–100%)</label>
               <input
                 type="number"
                 step="0.1"
+                min="0"
+                max="100"
                 className="form-control"
                 name="humedad"
+                placeholder="4 - 14"
                 value={formData.humedad}
                 onChange={handleChange}
                 required
               />
             </div>
             <div className="col-md-2">
-              <label className="form-label">Gramaje (g/m²)</label>
+              <label className="form-label">Gramaje (30–1200)</label>
               <input
                 type="number"
+                step="0.1"
+                min="30"
+                max="1200"
                 className="form-control"
                 name="gramaje"
+                placeholder="80 - 600"
                 value={formData.gramaje}
                 onChange={handleChange}
                 required
@@ -362,6 +422,7 @@ export default function LotesAdmin() {
           </tbody>
         </table>
       </div>
+      <UsuariosAdmin />
     </div>
   );
 }

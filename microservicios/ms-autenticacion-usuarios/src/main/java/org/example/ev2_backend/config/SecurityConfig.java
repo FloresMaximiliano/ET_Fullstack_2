@@ -34,18 +34,14 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
-                .cors(AbstractHttpConfigurer::disable) // Gestionado centralmente por Gateaway_ev2
-                .headers(headers -> headers.frameOptions(frame -> frame.disable())) // Permite H2 Console
+                .cors(AbstractHttpConfigurer::disable)
+                .headers(headers -> headers.frameOptions(frame -> frame.disable()))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
+                        .requestMatchers("/api/auth/usuarios/**").hasRole("ADMIN")
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/h2-console/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/productos/**", "/api/lotes/**", "/api/reportes/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/inspecciones/**").hasAnyRole("ADMIN", "INSPECTOR", "TECNICO", "SUPERVISOR", "JEFE_CALIDAD")
-                        .requestMatchers(HttpMethod.POST, "/api/lotes/**").hasAnyRole("ADMIN", "JEFE_CALIDAD")
-                        .requestMatchers(HttpMethod.PUT, "/api/lotes/**").hasAnyRole("ADMIN", "JEFE_CALIDAD")
-                        .requestMatchers(HttpMethod.DELETE, "/api/lotes/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

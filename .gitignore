@@ -7,3 +7,5 @@ dist/
 *.trace.db
 .env
 .DS_Store
+
+coverage/

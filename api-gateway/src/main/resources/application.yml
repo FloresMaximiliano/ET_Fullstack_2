@@ -3,85 +3,119 @@ server:
 
 spring:
   application:
-    name: Gateaway_ev2
+    name: api-gateway
   cloud:
     gateway:
       server:
         webflux:
-          default-filters:
-            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials
-          httpclient:
-            connect-timeout: 5000
-            response-timeout: 15s
           globalcors:
             cors-configurations:
               '[/**]':
-                allowedOrigins: "*"
-                allowedMethods:
-                  - GET
-                  - POST
-                  - PUT
-                  - DELETE
-                  - OPTIONS
+                allowedOrigins: "http://localhost:5173"
+                allowedMethods: "*"
                 allowedHeaders: "*"
           routes:
             - id: ms-autenticacion-usuarios
               uri: http://localhost:8082
               predicates:
-                - Path=/api/auth/**,/api/usuarios/**
+                - Path=/tc-api/seguridad/**
+              filters:
+                - RewritePath=/tc-api/seguridad(?<segment>/?.*), /api/auth$\{segment}
+
             - id: ms-catalogo-productos
               uri: http://localhost:8083
               predicates:
-                - Path=/api/productos/**
-            - id: ms-parametros-calidad
+                - Path=/tc-api/catalogo/**
+              filters:
+                - RewritePath=/tc-api/catalogo(?<segment>/?.*), /api/productos$\{segment}
+
+            - id: ms-materias-primas
               uri: http://localhost:8084
               predicates:
-                - Path=/api/parametros/**
-            - id: ms-materias-primas
+                - Path=/tc-api/insumos/**
+              filters:
+                - RewritePath=/tc-api/insumos(?<segment>/?.*), /api/materias-primas$\{segment}
+
+            - id: ms-ordenes-produccion
               uri: http://localhost:8085
               predicates:
-                - Path=/api/materias-primas/**
-            - id: ms-ordenes-produccion
+                - Path=/tc-api/planificacion/**
+              filters:
+                - RewritePath=/tc-api/planificacion(?<segment>/?.*), /api/ordenes-produccion$\{segment}
+
+            - id: ms-parametros-calidad
               uri: http://localhost:8086
               predicates:
-                - Path=/api/ordenes/**
+                - Path=/tc-api/estandares/**
+              filters:
+                - RewritePath=/tc-api/estandares(?<segment>/?.*), /api/parametros-calidad$\{segment}
+
             - id: ms-gestion-lotes
               uri: http://localhost:8087
               predicates:
-                - Path=/api/lotes/**
+                - Path=/tc-api/produccion-lotes/**
+              filters:
+                - RewritePath=/tc-api/produccion-lotes(?<segment>/?.*), /api/lotes$\{segment}
+
             - id: ms-trazabilidad
               uri: http://localhost:8088
               predicates:
-                - Path=/api/trazabilidad/**
+                - Path=/tc-api/historial-cadena/**
+              filters:
+                - RewritePath=/tc-api/historial-cadena(?<segment>/?.*), /api/trazabilidad$\{segment}
+
             - id: ms-inspecciones-calidad
               uri: http://localhost:8089
               predicates:
-                - Path=/api/inspecciones/**
+                - Path=/tc-api/control-calidad/**
+              filters:
+                - RewritePath=/tc-api/control-calidad(?<segment>/?.*), /api/inspecciones$\{segment}
+
             - id: ms-no-conformidades
               uri: http://localhost:8090
               predicates:
-                - Path=/api/desviaciones/**
-            - id: ms-disposicion-mermas
+                - Path=/tc-api/incidencias/**
+              filters:
+                - RewritePath=/tc-api/incidencias(?<segment>/?.*), /api/no-conformidades$\{segment}
+
+            - id: ms-notificaciones-alertas
               uri: http://localhost:8091
               predicates:
-                - Path=/api/disposicion/**
-            - id: ms-notificaciones-alertas
+                - Path=/tc-api/avisos/**
+              filters:
+                - RewritePath=/tc-api/avisos(?<segment>/?.*), /api/alertas$\{segment}
+
+            - id: ms-disposicion-mermas
               uri: http://localhost:8092
               predicates:
-                - Path=/api/alertas/**
-            - id: ms-clientes
+                - Path=/tc-api/descartes/**
+              filters:
+                - RewritePath=/tc-api/descartes(?<segment>/?.*), /api/mermas$\{segment}
+
+            - id: ms-devoluciones
               uri: http://localhost:8093
               predicates:
-                - Path=/api/clientes/**
-            - id: ms-devoluciones
+                - Path=/tc-api/retornos/**
+              filters:
+                - RewritePath=/tc-api/retornos(?<segment>/?.*), /api/devoluciones$\{segment}
+
+            - id: ms-clientes
               uri: http://localhost:8094
               predicates:
-                - Path=/api/devoluciones/**
+                - Path=/tc-api/cartera/**
+              filters:
+                - RewritePath=/tc-api/cartera(?<segment>/?.*), /api/clientes$\{segment}
+
             - id: ms-auditorias-cumplimiento
               uri: http://localhost:8095
               predicates:
-                - Path=/api/auditorias/**
+                - Path=/tc-api/cumplimiento/**
+              filters:
+                - RewritePath=/tc-api/cumplimiento(?<segment>/?.*), /api/auditorias$\{segment}
+
             - id: ms-reportes-kpi
               uri: http://localhost:8096
               predicates:
-                - Path=/api/reportes/**
+                - Path=/tc-api/analitica/**
+              filters:
+                - RewritePath=/tc-api/analitica(?<segment>/?.*), /api/reportes$\{segment}

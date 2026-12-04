@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://100.30.170.120:8081/api';
+const API_BASE = import.meta.env.VITE_API_URL || '/tc-api';
 const STORAGE_KEY = 'textilchile_auth';
 
 const AuthContext = createContext(null);
@@ -21,7 +21,7 @@ export function AuthProvider({ children }) {
   const [sesion, setSesion] = useState(leerSesionGuardada);
 
   const login = async (username, password) => {
-    const res = await fetch(`${API_BASE}/auth/login`, {
+    const res = await fetch(`${API_BASE}/seguridad/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password }),

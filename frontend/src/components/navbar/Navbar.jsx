@@ -25,7 +25,7 @@ export default function Navbar() {
           </NavLink>
         </li>
 
-        {tieneRol('INSPECTOR', 'ADMIN') && (
+        {tieneRol('TECNICO', 'INSPECTOR', 'ADMIN') && (
           <li>
             <NavLink to="/tecnico" className={({ isActive }) => (isActive ? 'active' : '')}>
               Técnico
