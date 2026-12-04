@@ -1,0 +1,87 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: Gateaway_ev2
+  cloud:
+    gateway:
+      server:
+        webflux:
+          default-filters:
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials
+          httpclient:
+            connect-timeout: 5000
+            response-timeout: 15s
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOrigins: "*"
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - DELETE
+                  - OPTIONS
+                allowedHeaders: "*"
+          routes:
+            - id: ms-autenticacion-usuarios
+              uri: http://localhost:8082
+              predicates:
+                - Path=/api/auth/**,/api/usuarios/**
+            - id: ms-catalogo-productos
+              uri: http://localhost:8083
+              predicates:
+                - Path=/api/productos/**
+            - id: ms-parametros-calidad
+              uri: http://localhost:8084
+              predicates:
+                - Path=/api/parametros/**
+            - id: ms-materias-primas
+              uri: http://localhost:8085
+              predicates:
+                - Path=/api/materias-primas/**
+            - id: ms-ordenes-produccion
+              uri: http://localhost:8086
+              predicates:
+                - Path=/api/ordenes/**
+            - id: ms-gestion-lotes
+              uri: http://localhost:8087
+              predicates:
+                - Path=/api/lotes/**
+            - id: ms-trazabilidad
+              uri: http://localhost:8088
+              predicates:
+                - Path=/api/trazabilidad/**
+            - id: ms-inspecciones-calidad
+              uri: http://localhost:8089
+              predicates:
+                - Path=/api/inspecciones/**
+            - id: ms-no-conformidades
+              uri: http://localhost:8090
+              predicates:
+                - Path=/api/desviaciones/**
+            - id: ms-disposicion-mermas
+              uri: http://localhost:8091
+              predicates:
+                - Path=/api/disposicion/**
+            - id: ms-notificaciones-alertas
+              uri: http://localhost:8092
+              predicates:
+                - Path=/api/alertas/**
+            - id: ms-clientes
+              uri: http://localhost:8093
+              predicates:
+                - Path=/api/clientes/**
+            - id: ms-devoluciones
+              uri: http://localhost:8094
+              predicates:
+                - Path=/api/devoluciones/**
+            - id: ms-auditorias-cumplimiento
+              uri: http://localhost:8095
+              predicates:
+                - Path=/api/auditorias/**
+            - id: ms-reportes-kpi
+              uri: http://localhost:8096
+              predicates:
+                - Path=/api/reportes/**
