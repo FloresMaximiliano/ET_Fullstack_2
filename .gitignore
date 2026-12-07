@@ -1,11 +1,19 @@
-﻿target/
+# Dependencias y compilados
 node_modules/
+target/
 dist/
+coverage/
+.vite/
+
+# IDEs y Sistema Operativo
+.vscode/
 .idea/
 *.iml
-*.mv.db
-*.trace.db
-.env
 .DS_Store
+Thumbs.db
+desktop.ini
 
-coverage/
+# Logs y temporales
+*.log
+*.tmp
+*.bak

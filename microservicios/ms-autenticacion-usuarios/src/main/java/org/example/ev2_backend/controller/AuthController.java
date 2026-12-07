@@ -74,7 +74,7 @@ public class AuthController {
         String rol = request.getOrDefault("rol", "SUPERVISOR").toUpperCase();
 
         if (username == null || username.isBlank() || password == null || password.isBlank()) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Usuario y contraseña obligatorios"));
+            return ResponseEntity.badRequest().body(Map.of("error", "Usuario y contraseÃ±a obligatorios"));
         }
 
         if (usuarioRepository.existsByUsername(username)) {
@@ -119,7 +119,7 @@ public class AuthController {
         String rol = request.getOrDefault("rol", "TECNICO").toUpperCase();
 
         if (username == null || username.isBlank() || password == null || password.isBlank()) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Usuario y contraseña obligatorios"));
+            return ResponseEntity.badRequest().body(Map.of("error", "Usuario y contraseÃ±a obligatorios"));
         }
         if (usuarioRepository.existsByUsername(username.trim())) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "El nombre de usuario ya existe"));
@@ -132,7 +132,7 @@ public class AuthController {
 
     @PutMapping("/usuarios/{id}")
     public ResponseEntity<?> actualizarUsuario(@PathVariable Long id, @RequestBody Map<String, String> request) {
-        return usuarioRepository.findById(id).map(u -> {
+        return usuarioRepository.findById(id).<ResponseEntity<?>>map(u -> {
             String nombre = request.get("nombreCompleto");
             String rol = request.get("rol");
             String password = request.get("password");
@@ -153,9 +153,9 @@ public class AuthController {
 
     @DeleteMapping("/usuarios/{id}")
     public ResponseEntity<?> eliminarUsuario(@PathVariable Long id, Authentication authentication) {
-        return usuarioRepository.findById(id).map(u -> {
+        return usuarioRepository.findById(id).<ResponseEntity<?>>map(u -> {
             if (authentication != null && u.getUsername().equals(authentication.getName())) {
-                return ResponseEntity.badRequest().body(Map.of("error", "No puedes eliminar tu propio usuario administrador en sesión"));
+                return ResponseEntity.badRequest().body(Map.of("error", "No puedes eliminar tu propio usuario administrador en sesiÃ³n"));
             }
             usuarioRepository.delete(u);
             return ResponseEntity.ok(Map.of("mensaje", "Usuario eliminado correctamente"));
